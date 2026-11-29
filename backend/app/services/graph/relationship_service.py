@@ -37,6 +37,9 @@ METADATA_EVIDENCE_STRENGTH = {
     "observed_shared_reporter": 0.10,
 }
 
+# Avoid combinatorial explosions from metadata shared by many documents.
+MAX_METADATA_GROUP_SIZE = 25
+
 
 def _parse_document_metadata(document: Document) -> dict:
     """Extract structured metadata from a document's JSON content."""
@@ -227,6 +230,9 @@ def discover_shared_indicators() -> dict[str, int]:
         "relationships_updated": 0,
         "relationships_skipped": 0,
         "obsolete_threat_relationships_removed": 0,
+        "metadata_relationships_removed": 0,
+        "metadata_groups_skipped_high_frequency": 0,
+        "metadata_documents_skipped_high_frequency": 0,
     }
 
     with SessionLocal() as session:
@@ -247,6 +253,29 @@ def discover_shared_indicators() -> dict[str, int]:
 
             stats["obsolete_threat_relationships_removed"] = (
                 obsolete_result.rowcount or 0
+            )
+
+            # Remove previous metadata-generated document relationships.
+            # These will be rebuilt using the frequency limit below.
+            metadata_result = session.execute(
+                delete(Relationship).where(
+                    Relationship.relationship_type.in_(
+                        [
+                            "observed_shared_tag",
+                            "observed_shared_reporter",
+                            "observed_temporal_proximity",
+                            "observed_shared_url_path",
+                        ]
+                    ),
+                    Relationship.source_document_id.is_not(None),
+                    Relationship.target_document_id.is_not(None),
+                    Relationship.source_indicator_id.is_(None),
+                    Relationship.target_indicator_id.is_(None),
+                )
+            )
+
+            stats["metadata_relationships_removed"] = (
+                metadata_result.rowcount or 0
             )
 
             # ---------------------------------------------------------
@@ -310,78 +339,106 @@ def discover_shared_indicators() -> dict[str, int]:
                     stats=stats,
                 )
 
+
             # ---------------------------------------------------------
-            # 2. Metadata-based relationships
+            # 2. Indexed metadata correlation
             # ---------------------------------------------------------
 
             documents = session.scalars(
                 select(Document).order_by(Document.id)
             ).all()
 
-            metadata_by_id = {
-                document.id: _parse_document_metadata(document)
-                for document in documents
+            documents_by_id = {
+                document.id: document for document in documents
             }
 
-            for doc_a, doc_b in combinations(documents, 2):
-                meta_a = metadata_by_id[doc_a.id]
-                meta_b = metadata_by_id[doc_b.id]
+            # Index documents by observed metadata instead of comparing
+            # every document against every other document.
+            metadata_groups = {}
 
-                if not meta_a or not meta_b:
+            for document in documents:
+                metadata = _parse_document_metadata(document)
+
+                if not metadata:
                     continue
 
-                observed_a = set(_metadata_relationships(meta_a))
-                observed_b = set(_metadata_relationships(meta_b))
+                for rel_type, value, explanation in _metadata_relationships(
+                    metadata
+                ):
+                    key = (rel_type, value)
 
-                shared = observed_a.intersection(observed_b)
+                    metadata_groups.setdefault(key, []).append(
+                        (document.id, explanation)
+                    )
 
-                if not shared:
+            # Aggregate matching values by document pair and relationship type.
+            grouped_relationships = {}
+
+            for (rel_type, value), entries in metadata_groups.items():
+                # Skip metadata shared by too many documents.
+                # Such common metadata produces noisy graph connections.
+                if len(entries) > MAX_METADATA_GROUP_SIZE:
+                    stats["metadata_groups_skipped_high_frequency"] += 1
+                    stats["metadata_documents_skipped_high_frequency"] += (
+                        len(entries)
+                    )
                     continue
 
-                grouped: dict[str, list[str]] = {}
-                explanations: dict[str, str] = {}
+                for (doc_a_id, explanation), (doc_b_id, _) in combinations(
+                    entries, 2
+                ):
+                    key = (doc_a_id, doc_b_id, rel_type)
 
-                for rel_type, value, explanation in shared:
-                    grouped.setdefault(rel_type, []).append(value)
-                    explanations[rel_type] = explanation
+                    grouped_relationships.setdefault(
+                        key,
+                        {
+                            "values": set(),
+                            "explanation": explanation,
+                        },
+                    )["values"].add(value)
 
-                for rel_type, values in sorted(grouped.items()):
-                    values = sorted(set(values))
+            for (doc_a_id, doc_b_id, rel_type), data in (
+                grouped_relationships.items()
+            ):
+                values = sorted(data["values"])
+                score = METADATA_EVIDENCE_STRENGTH[rel_type]
 
-                    if rel_type == "observed_shared_tag":
-                        stats["shared_tag_values_found"] += len(values)
+                if rel_type == "observed_shared_tag":
+                    stats["shared_tag_values_found"] += len(values)
 
-                    elif rel_type == "observed_shared_reporter":
-                        stats["shared_reporter_values_found"] += len(values)
+                elif rel_type == "observed_shared_reporter":
+                    stats["shared_reporter_values_found"] += len(values)
 
-                    elif rel_type == "observed_shared_url_path":
-                        stats["shared_url_path_values_found"] += len(values)
+                elif rel_type == "observed_shared_url_path":
+                    stats["shared_url_path_values_found"] += len(values)
 
-                    elif rel_type == "observed_temporal_proximity":
-                        stats["temporal_overlap_values_found"] += len(values)
+                elif rel_type == "observed_temporal_proximity":
+                    stats["temporal_overlap_values_found"] += len(values)
 
-                    score = METADATA_EVIDENCE_STRENGTH[rel_type]
+                stats["metadata_relationships_found"] += len(values)
 
-                    description = (
-                        f"Shared "
-                        f"{rel_type.removeprefix('observed_shared_').removeprefix('observed_')}: "
-                        f"{', '.join(values)}. "
-                        f"{explanations[rel_type]} "
-                        f"Evidence-strength score: {score:.2f}/1.00 "
-                        "(type-based heuristic, not a probability). "
-                        f"Source documents: {doc_a.title} and {doc_b.title}."
-                    )
+                doc_a = documents_by_id[doc_a_id]
+                doc_b = documents_by_id[doc_b_id]
 
-                    stats["metadata_relationships_found"] += len(values)
+                description = (
+                    f"Shared "
+                    f"{rel_type.removeprefix('observed_shared_').removeprefix('observed_')}: "
+                    f"{', '.join(values)}. "
+                    f"{data['explanation']} "
+                    f"Evidence-strength score: {score:.2f}/1.00 "
+                    "(type-based heuristic, not a probability). "
+                    f"Source documents: {doc_a.title} and {doc_b.title}."
+                )
 
-                    _upsert_relationship(
-                        session,
-                        document_a_id=doc_a.id,
-                        document_b_id=doc_b.id,
-                        relationship_type=rel_type,
-                        description=description,
-                        confidence=score,
-                        stats=stats,
-                    )
+                _upsert_relationship(
+                    session,
+                    document_a_id=doc_a_id,
+                    document_b_id=doc_b_id,
+                    relationship_type=rel_type,
+                    description=description,
+                    confidence=score,
+                    stats=stats,
+                )
+
 
     return stats

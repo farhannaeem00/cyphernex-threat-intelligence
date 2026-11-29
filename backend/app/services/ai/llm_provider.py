@@ -220,12 +220,26 @@ label it as unverified."""
                     {"role": "user", "content": user},
                 ],
             )
+
         except Exception as exc:
-            raise RuntimeError(
-                f"Groq investigation request failed "
-                f"({type(exc).__name__}). Check the configured model, "
-                "API availability, and token limit."
+              status_code = getattr(exc, "status_code", None)
+              error_body = getattr(exc, "body", None)
+
+              if isinstance(error_body, dict):
+                error_message = (
+                    error_body.get("error", {}).get("message")
+                    if isinstance(error_body.get("error"), dict)
+                    else str(error_body.get("error", ""))
+                )
+              else:
+                error_message = str(error_body or exc)
+
+              raise RuntimeError(
+                  f"Groq API error: type={type(exc).__name__}, "
+                  f"status={status_code}, "
+                  f"message={error_message[:1000]}"
             ) from exc
+       
 
         if not response.choices:
             raise RuntimeError(

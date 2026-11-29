@@ -1,0 +1,15 @@
+# Automatically merged into docker-compose.yml by `docker compose up`.
+# Runs the CURRENT source on the EXISTING images, so no image rebuild is needed.
+# The original docker-compose.yml is unchanged.
+services:
+  backend:
+    volumes:
+      # Overlays only /app/app (the Python source). Installed packages,
+      # /app/alembic.ini and /app/migrations stay as they are in the image.
+      - ./backend/app:/app/app:ro
+
+  frontend:
+    volumes:
+      # Serves the pre-built frontend (frontend/dist) with the nginx
+      # already in the image. nginx.conf in the image is untouched.
+      - ./frontend/dist:/usr/share/nginx/html:ro

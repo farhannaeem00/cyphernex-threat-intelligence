@@ -36,6 +36,21 @@ export interface GraphResponse {
   stats: GraphStats
 }
 
+
+export interface DocumentGraphResponse {
+  document?: {
+    id: number
+    title?: string
+    original_filename?: string
+    file_type?: string
+    status?: string
+  }
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  stats?: Partial<GraphStats>
+  meta?: Record<string, unknown>
+}
+
 export interface SearchResponse {
   document_count: number
   indicator_count: number
