@@ -10,114 +10,267 @@
   <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi" alt="FastAPI">
   <img src="https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react" alt="React">
   <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker">
-  <img src="https://img.shields.io/badge/MLflow-Experiment%20Tracking-0194E2">
-  <img src="https://img.shields.io/badge/DVC-Reproducible%20Evaluation-945DD6">
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker" alt="Docker">
+  <img src="https://img.shields.io/badge/MLflow-Experiment%20Tracking-0194E2" alt="MLflow">
+  <img src="https://img.shields.io/badge/DVC-Reproducible%20Evaluation-945DD6" alt="DVC">
 </p>
 
 ---
 
 ## Overview
 
-**CypherNex** is an AI-powered digital threat intelligence and investigation platform designed to help security analysts collect, search, investigate, and understand cybersecurity threat data.
+**CypherNex** is an AI-powered digital threat intelligence and investigation platform designed to help security analysts collect, search, investigate, correlate, and understand cybersecurity threat data.
 
-The platform combines real-world threat intelligence ingestion, Retrieval-Augmented Generation (RAG), semantic search, relationship analysis, risk assessment, and source-backed AI-generated investigation reports.
+The platform combines real-world threat intelligence ingestion, document and indicator management, Retrieval-Augmented Generation (RAG), semantic search, relationship analysis, risk assessment, and source-backed AI-generated investigation reports.
 
-Rather than presenting isolated indicators, CypherNex helps investigators explore potential connections between threat intelligence records and understand the evidence supporting those connections.
+CypherNex integrates multiple publicly available threat intelligence sources and organizes their records into a searchable evidence repository. Analysts can investigate individual records, explore relationships between documents and indicators, and use AI-assisted analysis to understand potential connections across collected intelligence.
 
-A key design principle is the distinction between **observed evidence, analytical inference, and confirmed facts**. Shared indicators, infrastructure, metadata, or temporal proximity can suggest relationships, but they do not independently establish threat-actor attribution or compromise.
+Rather than presenting isolated indicators, CypherNex provides an investigation-oriented environment where evidence, source provenance, and analytical relationships can be examined together.
+
+A key design principle is the distinction between **observed evidence, analytical inference, and confirmed facts**. Shared indicators, infrastructure, metadata, or temporal proximity can suggest relationships, but they do not independently establish threat-actor attribution, common ownership, or system compromise.
 
 ## Key Features
 
-### 1. Threat Intelligence Ingestion
-- Collect threat intelligence records from the URLhaus threat intelligence platform.
-- Ingest URLs and associated hostname indicators.
-- Store source records and provenance information.
-- Maintain document-to-indicator relationships.
-- Avoid duplicate records through deduplication.
+### 1. Multi-Source Threat Intelligence Ingestion
+
+CypherNex integrates four public threat intelligence feeds:
+
+- **URLhaus:** Collects malicious URL intelligence and associated information.
+- **MalwareBazaar:** Collects malware sample intelligence and file-related indicators.
+- **Feodo Tracker:** Collects information about botnet command-and-control infrastructure.
+- **SSLBL:** Collects information about malicious SSL certificates and associated indicators.
+
+The ingestion system supports:
+
+- Retrieving records from external threat intelligence sources.
+- Validating and normalizing incoming records.
+- Extracting supported indicators such as IP addresses, URLs, hostnames, and file hashes.
+- Storing source documents and provenance information.
+- Maintaining document-to-indicator associations.
+- Avoiding duplicate records through deduplication.
+- Tracking ingestion results, including created, skipped, and invalid records.
 
 ### 2. Searchable Threat Intelligence Dashboard
-- Search ingested threat intelligence documents.
-- Search indicators and associated information.
-- Explore collected records through the web interface.
-- Access investigation and threat analysis features from a centralized dashboard.
 
-### 3. AI-Assisted Investigations
-- Submit natural-language investigation queries.
-- Retrieve relevant threat intelligence evidence using RAG.
-- Analyze possible relationships across retrieved records.
-- Generate investigation reports grounded in retrieved source material.
-- Preserve investigation history for later review.
+The application provides a centralized interface for exploring collected threat intelligence.
 
-### 4. Relationship Graph
-- Visualize documents and indicators as connected entities.
-- Explore document-to-indicator relationships.
-- Discover potential cross-document relationships.
-- Examine shared reporters, tags, URL paths, and temporal proximity.
+Key capabilities include:
 
-Relationships represent analytical observations and should not automatically be interpreted as proof of common ownership or malicious attribution.
+- Searching ingested threat intelligence documents.
+- Exploring indicators and their associated records.
+- Viewing document details and source information.
+- Accessing investigation and threat analysis features.
+- Reviewing uploaded documents and their extracted indicators.
+- Navigating between document information and graph visualizations.
 
-### 5. Risk Assessment
-- Generate risk assessments using source-based indicators and rule-based analysis.
-- Categorize findings into risk levels.
-- Present supporting source information.
-- Distinguish automated risk triage from confirmed compromise.
+### 3. Document Upload and Indicator Extraction
 
-### 6. Source-Backed Investigation Reports
-- Generate structured investigation reports.
-- Associate findings with source references.
-- Preserve source URLs and retrieved evidence.
-- Include evidence citations in investigation output.
-- Distinguish possible relationships from established facts.
+CypherNex supports document-based threat intelligence analysis in addition to external feed ingestion.
 
-### 7. RAG Evaluation and Experiment Tracking
-- Evaluate retrieval performance using a labelled evaluation dataset.
-- Measure Precision@K, Recall@K, Mean Reciprocal Rank, and retrieval latency.
-- Track evaluation metrics with MLflow.
-- Use DVC to manage reproducible evaluation pipelines and metrics.
+The document workflow supports:
+
+- Uploading investigation documents.
+- Processing document content for analysis.
+- Extracting supported threat indicators.
+- Associating extracted indicators with their source documents.
+- Indexing document content for retrieval.
+- Identifying relationships between extracted indicators and other stored intelligence.
+
+Extracted indicators should be interpreted in the context of their source documents. A technical string appearing in a report does not automatically establish that it is malicious or associated with a specific threat actor.
+
+### 4. AI-Assisted Investigations
+
+CypherNex provides natural-language investigation capabilities using a Retrieval-Augmented Generation architecture.
+
+The investigation workflow supports:
+
+- Submitting natural-language investigation queries.
+- Retrieving relevant threat intelligence evidence.
+- Using semantic and lexical relevance to identify useful records.
+- Analyzing potential relationships across retrieved documents.
+- Generating structured investigation reports.
+- Including supporting source references in investigation output.
+- Preserving investigation history for later review.
+
+The language model operates through a modular provider architecture, allowing the LLM provider to be configured independently of the retrieval and investigation services.
+
+### 5. Interactive Threat Relationship Graph
+
+CypherNex provides interactive graph visualizations for exploring connections between threat intelligence documents and indicators.
+
+The graph functionality includes:
+
+- A global threat intelligence graph.
+- Uploaded-document-specific graph visualizations.
+- Document and indicator nodes.
+- Document-to-indicator associations.
+- Potential cross-document relationships.
+- Visual differentiation between indicator categories.
+- Interactive graph exploration.
+- Relationship legends and evidence context.
+
+The global graph provides a broader view of the collected intelligence repository, while the document-specific graph helps analysts inspect the indicators and relationships associated with an individual uploaded document.
+
+Supported relationship categories include:
+
+- Shared IP addresses.
+- Shared hostnames and domains.
+- Shared URLs.
+- Matching file hashes.
+- Shared reporters.
+- Shared threat tags.
+- Shared URL paths.
+- Temporal proximity between records.
+
+Relationships represent analytical observations and investigative leads. They should not automatically be interpreted as proof of common ownership, infrastructure control, compromise, or malicious attribution.
+
+### 6. Risk Assessment
+
+CypherNex provides risk assessment capabilities using available threat intelligence information and rule-based analysis.
+
+The risk assessment workflow supports:
+
+- Evaluating available indicators and threat intelligence context.
+- Categorizing findings into risk levels.
+- Presenting supporting information for analyst review.
+- Helping prioritize records for further investigation.
+
+Risk classifications are intended for security triage and investigation support. They are not independently verified probabilities or proof of compromise.
+
+### 7. Source-Backed Investigation Reports
+
+CypherNex is designed to produce structured investigation reports grounded in retrieved threat intelligence evidence.
+
+Report capabilities include:
+
+- Structured investigation findings.
+- Relevant document and indicator references.
+- Source URLs and provenance information.
+- Supporting evidence for analytical conclusions.
+- Separation of observed facts and inferred relationships.
+- Investigation history for subsequent review.
+
+The purpose of source-backed reporting is to make AI-assisted analysis more transparent and easier to verify against original intelligence records.
+
+### 8. RAG Evaluation and Experiment Tracking
+
+CypherNex incorporates evaluation and experiment tracking for its retrieval pipeline.
+
+The evaluation infrastructure supports:
+
+- Retrieval evaluation using a labelled dataset.
+- Precision@K measurement.
+- Recall@K measurement.
+- Mean Reciprocal Rank (MRR).
+- Retrieval latency measurement.
+- Experiment tracking through MLflow.
+- Reproducible evaluation workflows through DVC.
 
 ---
 
 ## System Architecture
 
-CypherNex follows a modular, service-oriented architecture integrating a React frontend, FastAPI backend, PostgreSQL database, RAG pipeline, threat intelligence ingestion, and MLflow/DVC evaluation infrastructure.
+CypherNex follows a modular, service-oriented architecture integrating a React frontend, FastAPI backend, PostgreSQL database, threat intelligence ingestion services, RAG pipeline, relationship analysis, and MLflow/DVC evaluation infrastructure.
 
-The following diagram illustrates the main components and their interactions.
+The following diagram illustrates the complete high-level architecture and the interactions between its major components.
+
+### Architecture Diagram
 
 ```mermaid
-flowchart TD
-    A["Security Analyst"] --> B["React + TypeScript Frontend"]
-    B --> C["FastAPI Backend"]
+flowchart TB
 
-    C --> D["Threat Intelligence Ingestion"]
-    C --> E["Search and Retrieval"]
-    C --> F["AI Investigation Service"]
-    C --> G["Relationship Analysis"]
-    C --> H["Risk Assessment"]
+    Analyst(["Security Analyst"])
 
-    I["URLhaus API"] --> D
-    D --> J[("PostgreSQL Database")]
+    subgraph Frontend["Presentation Layer"]
+        UI["React + TypeScript Dashboard"]
+        Upload["Document Upload Interface"]
+        SearchUI["Search and Investigation Interface"]
+        GraphUI["Interactive Threat Graph"]
+    end
 
-    J --> K["Document and Indicator Storage"]
-    J --> L["Investigation and Findings Storage"]
-    J --> M["Relationship and Citation Storage"]
+    subgraph Backend["Application Layer - FastAPI"]
+        API["REST API"]
+        Ingestion["Threat Intelligence Ingestion"]
+        Processing["Document Processing and Indicator Extraction"]
+        Search["Search and Retrieval Service"]
+        Investigation["AI Investigation Service"]
+        Correlation["Relationship Analysis"]
+        Risk["Risk Assessment"]
+    end
 
-    E --> N["RAG Retrieval Pipeline"]
-    K --> N
-    N --> O["Embedding Service"]
-    N --> P["Semantic and Lexical Ranking"]
+    subgraph Sources["External Threat Intelligence Sources"]
+        URLhaus["URLhaus"]
+        MalwareBazaar["MalwareBazaar"]
+        Feodo["Feodo Tracker"]
+        SSLBL["SSLBL"]
+    end
 
-    O --> Q["Vector Storage / pgvector"]
-    P --> F
+    subgraph Storage["Data Layer"]
+        DB[("PostgreSQL")]
+        Documents["Documents"]
+        Indicators["Indicators"]
+        Associations["Document-Indicator Associations"]
+        Chunks["Document Chunks and Embeddings"]
+        Findings["Findings and Citations"]
+        Relationships["Relationships"]
+    end
 
-    F --> R["LLM Provider"]
-    F --> S["Source-Backed Investigation Report"]
+    subgraph RAG["RAG and AI Layer"]
+        Embedding["Ollama - BGE-M3"]
+        Retrieval["Semantic and Lexical Retrieval"]
+        LLM["Configurable LLM Provider"]
+        Report["Source-Backed Investigation Report"]
+    end
 
-    G --> J
-    H --> J
+    subgraph Evaluation["Evaluation and Monitoring"]
+        DVC["DVC Evaluation Pipeline"]
+        MLflow["MLflow Tracking"]
+    end
 
-    F --> T["MLflow"]
-    U["DVC Evaluation Pipeline"] --> T
+    Analyst --> UI
+    UI --> API
+    Upload --> API
+    SearchUI --> API
+    GraphUI --> API
+
+    API --> Ingestion
+    API --> Processing
+    API --> Search
+    API --> Investigation
+    API --> Correlation
+    API --> Risk
+
+    URLhaus --> Ingestion
+    MalwareBazaar --> Ingestion
+    Feodo --> Ingestion
+    SSLBL --> Ingestion
+
+    Ingestion --> DB
+    Processing --> DB
+
+    DB --> Documents
+    DB --> Indicators
+    DB --> Associations
+    DB --> Chunks
+    DB --> Findings
+    DB --> Relationships
+
+    Documents --> Embedding
+    Embedding --> Chunks
+
+    Search --> Retrieval
+    Chunks --> Retrieval
+    Retrieval --> Investigation
+
+    Investigation --> LLM
+    LLM --> Report
+
+    Correlation --> Relationships
+    Risk --> Findings
+
+    Investigation --> MLflow
+    Retrieval --> MLflow
+    DVC --> MLflow
 ```
 
 ### Architecture Components
@@ -127,27 +280,133 @@ flowchart TD
 | React + TypeScript | User interface and investigation dashboard |
 | FastAPI | REST API and application orchestration |
 | PostgreSQL | Structured threat intelligence and investigation storage |
-| URLhaus Integration | External threat intelligence ingestion |
-| RAG Pipeline | Evidence retrieval and contextual analysis |
-| Embedding Service | Semantic representation of documents and queries |
-| Vector Storage | Storage and retrieval of embeddings |
+| Threat Intelligence Integrations | Collect records from external intelligence feeds |
+| Document Processing | Process uploaded documents and extract indicators |
+| RAG Pipeline | Retrieve relevant evidence for investigations |
+| BGE-M3 Embedding Service | Generate semantic representations of documents and queries |
+| Embedding Storage | Persist document chunk embeddings for retrieval |
 | LLM Provider | AI-assisted investigation and report generation |
-| Relationship Analysis | Identification of potential connections across records |
+| Relationship Analysis | Identify potential connections across intelligence records |
 | Risk Assessment | Rule-based threat risk triage |
 | MLflow | Experiment tracking and evaluation metrics |
 | DVC | Reproducible evaluation pipeline management |
 
 ### Data Flow
 
-1. Threat intelligence records are collected from URLhaus.
-2. The ingestion service validates and stores documents and indicators.
-3. Documents are processed for retrieval and embedding.
-4. User queries are submitted through the React dashboard.
-5. FastAPI coordinates semantic and lexical evidence retrieval.
-6. Relevant evidence is passed to the AI investigation service.
-7. The LLM generates an investigation report grounded in retrieved evidence.
-8. Relationship analysis and risk assessments provide additional investigative context.
-9. Evaluation experiments and metrics are tracked through MLflow and DVC.
+1. Threat intelligence records are collected from URLhaus, MalwareBazaar, Feodo Tracker, and SSLBL.
+2. The ingestion services validate, normalize, and process incoming records.
+3. Documents and supported indicators are stored in PostgreSQL.
+4. Document-to-indicator associations preserve the relationship between source records and extracted indicators.
+5. Uploaded documents can be processed for indicator extraction and indexing.
+6. Document content is divided into chunks and processed by the embedding service.
+7. Embeddings are stored for use by the retrieval pipeline.
+8. Analysts submit searches and investigation queries through the React dashboard.
+9. FastAPI coordinates evidence retrieval and application services.
+10. Relevant evidence is passed to the AI investigation service.
+11. The configured LLM generates an analytical response grounded in retrieved context.
+12. Relationship analysis and risk assessment provide additional investigative context.
+13. Evaluation experiments and metrics are tracked through MLflow and DVC.
+
+---
+
+## Threat Intelligence Relationship Graph
+
+The relationship graph is a core investigation feature of CypherNex. It represents collected documents and indicators as connected entities, allowing analysts to explore how threat intelligence records relate to one another.
+
+### Conceptual Relationship Diagram
+
+The following diagram illustrates the relationship structure used to understand connections between documents and indicators.
+
+```mermaid
+flowchart LR
+
+    D1(["Document A"])
+    D2(["Document B"])
+    D3(["Document C"])
+
+    IP1(["IP Address"])
+    SHA1(["SHA256 Hash"])
+    URL1(["Malicious URL"])
+    HOST(["Hostname"])
+
+    D1 -->|"References"| IP1
+    D1 -->|"References"| SHA1
+    D1 -->|"References"| URL1
+
+    D2 -->|"References"| IP1
+    D2 -->|"References"| HOST
+
+    D3 -->|"References"| SHA1
+    D3 -->|"References"| HOST
+
+    IP1 -.->|"Shared Indicator"| D2
+    SHA1 -.->|"Shared Indicator"| D3
+    HOST -.->|"Shared Indicator"| D3
+```
+
+<sub>Conceptual illustration: the document and indicator names are illustrative entities, not actual threat intelligence records.</sub>
+
+### Graph Entity Types
+
+| Entity | Description |
+|---|---|
+| Document | A collected feed record or uploaded intelligence document |
+| IP Address | An extracted IPv4 or IPv6 indicator |
+| Hostname | A hostname or domain extracted from intelligence |
+| URL | A URL associated with a threat intelligence record |
+| MD5 | An MD5 file hash |
+| SHA1 | A SHA1 file hash or certificate fingerprint |
+| SHA256 | A SHA256 file hash |
+
+### Graph Relationship Types
+
+| Relationship | Meaning |
+|---|---|
+| Document-Indicator | A document references or contains an indicator |
+| Shared Indicator | Multiple documents reference the same indicator |
+| Shared Reporter | Records contain overlapping reporter metadata |
+| Shared Tag | Records contain common threat metadata |
+| Shared URL Path | Records contain a matching URL path |
+| Temporal Proximity | Records occur within a relevant time window |
+
+### Global Threat Intelligence Graph
+
+The global graph provides a broader view of the intelligence repository.
+
+It helps analysts:
+
+- Explore relationships across collected records.
+- Identify indicators referenced by multiple documents.
+- Inspect potential connections between different intelligence sources.
+- Understand how documents and indicators form a larger evidence network.
+- Navigate the relationship structure of the threat intelligence repository.
+
+### Uploaded Document Graph
+
+The uploaded-document graph provides a focused view of an individual document and its associated indicators.
+
+It helps analysts:
+
+- Inspect indicators extracted from an uploaded report.
+- Understand document-to-indicator associations.
+- Explore relevant connections to other intelligence records.
+- Examine indicator categories and relationship evidence.
+- Focus investigation on the evidence associated with a specific document.
+
+### Relationship Interpretation
+
+Relationship strength values are heuristic evidence-strength scores. They are not calibrated probabilities of malicious activity, attribution, or common ownership.
+
+For example:
+
+- A shared IP address establishes that two records reference the same IP address.
+- A shared reporter establishes that records contain matching reporting metadata.
+- A shared tag establishes that records contain common metadata.
+- Temporal proximity establishes that records occurred within a defined time window.
+
+These observations can help generate investigative leads, but further evidence is required before drawing stronger conclusions.
+
+---
 
 ## Technology Stack
 
@@ -158,17 +417,19 @@ flowchart TD
 | UI Routing | React Router |
 | Frontend HTTP Client | Axios |
 | Database | PostgreSQL |
-| Vector Storage | PostgreSQL with pgvector |
 | ORM | SQLAlchemy |
 | Database Migrations | Alembic |
 | AI Architecture | Retrieval-Augmented Generation (RAG) |
 | Embeddings | BAAI/bge-m3 |
 | Embedding Runtime | Ollama |
+| Embedding Persistence | PostgreSQL JSONB |
 | LLM Integration | Modular provider architecture |
-| Threat Intelligence Source | URLhaus |
+| Active LLM Provider | Groq |
+| Threat Intelligence Sources | URLhaus, MalwareBazaar, Feodo Tracker, SSLBL |
 | Experiment Tracking | MLflow |
 | Pipeline and Metrics Management | DVC |
 | Containerization | Docker and Docker Compose |
+| Graph Visualization | React Flow |
 
 ---
 
@@ -186,16 +447,22 @@ cyphernex-threat-intelligence/
 │   │   ├── models/
 │   │   ├── schemas/
 │   │   └── services/
+│   │       ├── ai/
+│   │       ├── documents/
 │   │       ├── ingestion/
-│   │       └── rag/
+│   │       ├── rag/
+│   │       └── ...
 │   │
+│   ├── alembic/
 │   └── scripts/
 │
 ├── frontend/
 │   └── src/
 │       ├── components/
 │       ├── features/
-│       │   └── ingestion/
+│       │   ├── documents/
+│       │   ├── ingestion/
+│       │   └── ...
 │       ├── services/
 │       └── types/
 │
@@ -211,7 +478,7 @@ cyphernex-threat-intelligence/
 └── .gitignore
 ```
 
-*The structure above highlights the main application areas; individual files and additional directories may evolve as the project develops.*
+*The structure above highlights the main application areas. Additional modules, files, and directories may evolve as the project develops.*
 
 ---
 
@@ -223,11 +490,11 @@ Install the following software before running CypherNex:
 
 - Git
 - Docker Desktop with Docker Compose
-- Python 3.12 or a compatible supported Python version
+- Python 3.12
 - Node.js and npm (for local frontend development)
-- Ollama (if using the local embedding service)
-- A URLhaus API Auth-Key for authenticated threat intelligence ingestion
-- An LLM provider API key if the selected provider requires one
+- Ollama (for the local embedding service)
+- A Groq API key or credentials for another configured LLM provider
+- API credentials required by the selected threat intelligence integrations
 
 ### 1. Clone the Repository
 
@@ -247,7 +514,29 @@ Create your local `.env` file using the project's environment template if one is
 Copy-Item .env.example .env
 ```
 
-Configure the required database credentials, URLhaus authentication, and AI provider settings according to the variable names used by the application.
+Configure the required database credentials, LLM provider settings, and integration credentials according to the environment variables used by the application.
+
+For the local embedding service, ensure Ollama is installed and the configured embedding model is available.
+
+The current embedding configuration uses:
+
+```env
+EMBEDDING_MODEL=bge-m3
+```
+
+The Dockerized backend connects to the host Ollama service through:
+
+```text
+http://host.docker.internal:11434
+```
+
+The current active LLM configuration uses Groq with:
+
+```env
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+Use the actual variable names defined by the project's environment configuration when setting credentials and provider options.
 
 **Important:** Never commit `.env` files, API keys, database passwords, or other credentials to GitHub.
 
@@ -290,6 +579,8 @@ Once the services are running:
 
 ### 5. Stop the Application
 
+Stop running services:
+
 ```bash
 docker compose stop
 ```
@@ -304,11 +595,11 @@ docker compose down
 
 ---
 
-## Threat Intelligence Data Source
+## Threat Intelligence Data Sources
 
-CypherNex currently integrates with:
+CypherNex integrates four public threat intelligence sources to collect different types of cybersecurity indicators and intelligence records.
 
-### URLhaus
+### 1. URLhaus
 
 URLhaus is a threat intelligence initiative operated by abuse.ch that focuses on collecting and sharing information about malicious URLs used for malware distribution.
 
@@ -317,9 +608,55 @@ Official resources:
 - Website: https://urlhaus.abuse.ch/
 - API documentation: https://urlhaus.abuse.ch/api/
 
-URLhaus records are used as real threat intelligence input for ingestion, indicator extraction, searching, relationship analysis, and investigation.
+URLhaus records support malicious URL collection, hostname extraction, document storage, indicator association, and subsequent investigation.
 
-The project preserves source provenance so that analytical output can be traced back to the original records.
+### 2. MalwareBazaar
+
+MalwareBazaar is a malware sample sharing platform operated by abuse.ch.
+
+Official resources:
+
+- Website: https://bazaar.abuse.ch/
+- API documentation: https://bazaar.abuse.ch/api/
+
+MalwareBazaar contributes malware-related intelligence, including file hashes and sample metadata. These records can be used to associate malware samples with other collected intelligence.
+
+### 3. Feodo Tracker
+
+Feodo Tracker is a threat intelligence service operated by abuse.ch that tracks botnet command-and-control infrastructure.
+
+Official resources:
+
+- Website: https://feodotracker.abuse.ch/
+- API information: https://feodotracker.abuse.ch/
+
+Feodo Tracker contributes IP address and infrastructure-related intelligence that can support investigation of potentially malicious command-and-control activity.
+
+### 4. SSLBL
+
+SSLBL is an SSL-based blocklist operated by abuse.ch that tracks SSL certificates associated with malicious activity.
+
+Official resources:
+
+- Website: https://sslbl.abuse.ch/
+
+SSLBL contributes certificate-related intelligence, including certificate fingerprints and associated metadata.
+
+### Data Provenance
+
+The ingestion architecture preserves source information to support traceability and subsequent investigation.
+
+The collected records are used for:
+
+- Document storage.
+- Indicator extraction and normalization.
+- Document-to-indicator association.
+- Search and retrieval.
+- Relationship analysis.
+- Risk assessment.
+- AI-assisted investigations.
+
+Threat intelligence records can change over time. Their presence in an intelligence feed should be interpreted in the context of the source, collection time, and available evidence.
 
 ---
 
@@ -327,15 +664,36 @@ The project preserves source provenance so that analytical output can be traced 
 
 CypherNex uses a Retrieval-Augmented Generation architecture to ground AI-assisted investigations in stored threat intelligence evidence.
 
+Instead of relying exclusively on the language model's internal knowledge, the system retrieves relevant information from the collected intelligence repository and supplies it as context for analysis.
+
 ### Retrieval Pipeline
 
-1. User submits an investigation query.
-2. The query is converted into an embedding.
-3. Relevant document chunks are retrieved.
-4. Semantic similarity and lexical relevance contribute to retrieval ranking.
-5. Retrieved evidence is passed to the investigation service.
-6. The language model generates an analytical response using the retrieved context.
-7. Source references are included in the resulting report.
+1. The analyst submits an investigation query.
+2. The query is processed by the retrieval service.
+3. The embedding service generates a semantic representation of the query.
+4. Relevant document chunks are retrieved from the indexed intelligence repository.
+5. Semantic similarity and lexical relevance contribute to retrieval ranking.
+6. Relevant evidence is passed to the investigation service.
+7. The configured language model generates an analytical response using the retrieved context.
+8. Source references are included in the resulting investigation output.
+
+### Embedding Model
+
+CypherNex uses **BAAI/bge-m3** for multilingual and semantic text embeddings.
+
+The embedding model is served locally through Ollama.
+
+Current configuration:
+
+| Setting | Value |
+|---|---|
+| Embedding Model | `bge-m3` |
+| Embedding Runtime | Ollama |
+| Embedding Dimensions | 1024 |
+| Storage | PostgreSQL JSONB |
+| Retrieval Architecture | Semantic and lexical retrieval |
+
+The current implementation persists embedding vectors in PostgreSQL JSONB. This is distinct from a dedicated pgvector-based implementation.
 
 ### Retrieval Scoring
 
@@ -349,6 +707,14 @@ Combined Score =
 
 This scoring approach balances semantic relevance with direct term matching.
 
+### LLM Integration
+
+CypherNex uses a modular LLM provider architecture to separate language-model execution from the retrieval and investigation components.
+
+The current active configuration uses Groq with the `openai/gpt-oss-20b` model.
+
+This separation allows the provider and model configuration to be changed without redesigning the complete investigation pipeline.
+
 ### Evidence Integrity
 
 CypherNex is designed around the following principles:
@@ -361,33 +727,15 @@ CypherNex is designed around the following principles:
 
 ---
 
-## Relationship Analysis
-
-The relationship analysis component identifies possible connections between threat intelligence records.
-
-Examples include:
-
-| Relationship | Meaning |
-|---|---|
-| Shared indicator | Multiple documents reference the same indicator |
-| Shared reporter | Records have overlapping reporter metadata |
-| Shared tag | Records contain common threat metadata |
-| Shared URL path | Records have a matching URL path |
-| Temporal proximity | Records occur within a relevant time window |
-
-These relationships provide investigative leads, not definitive attribution.
-
-Relationship confidence values are heuristic scores and should not be interpreted as calibrated probabilities.
-
----
-
 ## Risk Assessment
 
 CypherNex provides rule-based risk triage using available threat intelligence information.
 
 Risk assessments help analysts prioritize records for further investigation.
 
-The results are intended to support investigation workflows, not replace independent security validation.
+The assessment process is intended to support security analysis by organizing relevant findings and their supporting context.
+
+Risk levels should be treated as analytical classifications rather than statistically calibrated probabilities.
 
 A high-risk classification does not, by itself, prove that a system has been compromised.
 
@@ -403,17 +751,22 @@ Interactive API documentation is available at:
 http://localhost:8000/docs
 ```
 
-### Main Endpoints
+### Main API Areas
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/health` | Backend health check |
-| GET | `/api/search/` | Search documents and indicators |
-| GET | `/api/graph/` | Retrieve relationship graph data |
-| GET | `/api/risks/` | Retrieve risk assessments |
-| GET | `/api/investigations/` | Retrieve investigation history |
-| POST | `/api/investigations/run` | Execute an AI-assisted investigation |
-| GET | `/api/investigations/{investigation_id}` | Retrieve a saved investigation |
+| POST | `/api/ingestion/urlhaus` | Ingest URLhaus records |
+| POST | `/api/ingestion/malwarebazaar` | Ingest MalwareBazaar records |
+| POST | `/api/ingestion/feodo-tracker` | Ingest Feodo Tracker records |
+| POST | `/api/ingestion/sslbl` | Ingest SSLBL records |
+| GET | `/api/graph/` | Retrieve graph data |
+| POST | `/api/graph/discover` | Discover potential graph relationships |
+| GET | `/api/graph/documents/{document_id}` | Retrieve graph data for a document |
+
+Additional document, search, risk, and investigation routes are available through the FastAPI application.
+
+The exact request methods, parameters, and response schemas should be checked in the interactive API documentation for the current application version.
 
 ### Example: Health Check
 
@@ -421,10 +774,28 @@ http://localhost:8000/docs
 curl http://localhost:8000/health
 ```
 
-### Example: Search
+### Example: URLhaus Ingestion
 
 ```bash
-curl "http://localhost:8000/api/search/?q=URLhaus&limit=5"
+curl -X POST http://localhost:8000/api/ingestion/urlhaus
+```
+
+### Example: MalwareBazaar Ingestion
+
+```bash
+curl -X POST http://localhost:8000/api/ingestion/malwarebazaar
+```
+
+### Example: Feodo Tracker Ingestion
+
+```bash
+curl -X POST http://localhost:8000/api/ingestion/feodo-tracker
+```
+
+### Example: SSLBL Ingestion
+
+```bash
+curl -X POST http://localhost:8000/api/ingestion/sslbl
 ```
 
 ### Example: Relationship Graph
@@ -433,24 +804,17 @@ curl "http://localhost:8000/api/search/?q=URLhaus&limit=5"
 curl http://localhost:8000/api/graph/
 ```
 
-### Example: Risk Assessments
+### Example: Document-Specific Graph
+
+Replace `DOCUMENT_ID` with an existing document ID:
 
 ```bash
-curl http://localhost:8000/api/risks/
+curl http://localhost:8000/api/graph/documents/DOCUMENT_ID
 ```
 
-### Example: Investigation Request
+Refer to the interactive API documentation for complete request and response schemas.
 
-```bash
-curl -X POST "http://localhost:8000/api/investigations/run" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "Investigate the available URLhaus threat intelligence records and identify possible connections across the associated URLs and hostnames.",
-    "limit": 6
-  }'
-```
-
-Refer to the interactive API documentation for the complete request and response schemas.
+**Operational note:** Relationship discovery can be computationally expensive on a large intelligence repository. It should be executed through the intended application workflow and with appropriate resource considerations.
 
 ---
 
@@ -508,6 +872,8 @@ dvc repro
 
 MLflow tracks evaluation experiments, parameters, metrics, and artifacts.
 
+The tracking service is managed through Docker Compose.
+
 Open the tracking UI:
 
 ```text
@@ -527,19 +893,22 @@ The recorded evaluation run:
 
 ## Database and Data Management
 
-CypherNex uses PostgreSQL for structured threat intelligence storage.
+CypherNex uses PostgreSQL for structured threat intelligence and investigation storage.
 
 The database stores information associated with:
 
-- Documents
-- Indicators
-- Findings
-- Citations
-- Relationships
-- Document-indicator associations
-- Investigation records
+- Documents.
+- Indicators.
+- Document-indicator associations.
+- Document chunks and embeddings.
+- Findings.
+- Citations.
+- Relationships.
+- Investigation records.
 
 Database schema changes are managed through Alembic migrations.
+
+The database supports the ingestion, retrieval, investigation, and relationship analysis workflows.
 
 Database data should be preserved when restarting or rebuilding application containers.
 
@@ -552,18 +921,24 @@ Do not use destructive database reset commands on an existing installation unles
 The project has undergone application and integration checks covering:
 
 - Backend health endpoint.
-- Frontend build.
+- Frontend build and application startup.
 - Frontend-to-backend API connectivity.
-- Document and indicator search.
+- Threat intelligence source connectivity.
+- Feed ingestion and duplicate handling.
+- Document and indicator persistence.
+- Indicator extraction from uploaded documents.
+- Document-to-indicator associations.
+- Document indexing and embedding generation.
+- Search and retrieval workflows.
 - Relationship graph retrieval.
+- Uploaded-document-specific graph visualization.
 - Risk assessment retrieval.
 - Investigation creation and persistence.
 - Saved investigation retrieval.
 - Docker service health.
-- DVC evaluation reproducibility.
-- MLflow experiment tracking.
+- DVC evaluation and MLflow experiment tracking.
 
-The final integration checks completed successfully for the tested application workflows.
+These checks reflect the workflows tested during development. Additional automated tests, larger-scale evaluation, and security validation remain important for future releases.
 
 ---
 
@@ -573,25 +948,29 @@ CypherNex is an evolving threat intelligence investigation platform. The followi
 
 ### Current Limitations
 
-- URLhaus is the currently integrated live threat intelligence source.
+- Threat intelligence coverage depends on the availability and quality of external sources.
 - The evaluation dataset contains only five queries and is not sufficient for broad performance generalization.
-- Risk assessments use rule-based triage and should not be interpreted as probabilities.
+- Risk assessments use rule-based triage and should not be interpreted as calibrated probabilities.
 - Relationship confidence scores are heuristic.
-- Citation reference validation does not independently establish semantic entailment between every claim and its source.
+- Citation references do not independently establish semantic entailment between every claim and its source.
 - Shared indicators and infrastructure do not prove common threat-actor attribution.
+- Embeddings are currently persisted in PostgreSQL JSONB rather than a dedicated pgvector implementation.
 - Retrieval performance and scalability require additional testing with larger datasets.
+- AI-generated findings require analyst review and validation against original evidence.
 
 ### Potential Future Enhancements
 
 - Integrate additional threat intelligence sources.
-- Expand labelled evaluation datasets.
+- Expand labelled retrieval evaluation datasets.
 - Improve retrieval ranking and document-level evaluation.
+- Introduce dedicated vector indexing with pgvector.
 - Add stronger evidence-to-claim validation.
 - Introduce analyst feedback and investigation review workflows.
 - Improve graph-based correlation and relationship explanations.
 - Add role-based access control and audit logging.
 - Expand automated testing and security validation.
 - Optimize retrieval and embedding performance for larger datasets.
+- Improve monitoring and observability across ingestion and investigation services.
 
 ---
 
@@ -607,8 +986,11 @@ Users should:
 - Treat inferred relationships as investigative leads.
 - Validate risk assessments independently.
 - Avoid treating AI-generated attribution as confirmed fact.
+- Handle threat intelligence indicators in a controlled environment.
 
-Threat intelligence data may contain malicious URLs and other potentially dangerous indicators. Do not open or execute suspicious resources directly on production systems.
+Threat intelligence data may contain malicious URLs, malware-related references, and other potentially dangerous indicators.
+
+Do not open or execute suspicious resources directly on production systems.
 
 ---
 
