@@ -19,8 +19,8 @@ SOURCE_URL = "https://sslbl.abuse.ch/blacklist/"
 BATCH_SIZE = 500
 
 
-def ingest_sslbl_records() -> dict:
-    records = fetch_sslbl_certificates()
+def ingest_sslbl_records(limit: int = 5) -> dict:
+    records = fetch_sslbl_certificates()[:limit]
 
     stats = {
         "records_received": len(records),
@@ -33,7 +33,6 @@ def ingest_sslbl_records() -> dict:
 
     retrieved_at = datetime.now(timezone.utc)
 
-    # Validate and prepare records, avoiding duplicate fingerprints.
     prepared = {}
 
     for record in records:
@@ -76,7 +75,6 @@ def ingest_sslbl_records() -> dict:
             batch = fingerprints[start:start + BATCH_SIZE]
             document_values = [prepared[fp] for fp in batch]
 
-            # Bulk insert documents.
             inserted_documents = db.execute(
                 insert(Document)
                 .values(document_values)
@@ -91,7 +89,6 @@ def ingest_sslbl_records() -> dict:
                 len(batch) - len(inserted_documents)
             )
 
-            # Retrieve document IDs, including previously existing documents.
             document_rows = db.execute(
                 select(Document.external_id, Document.id).where(
                     Document.source_name == SOURCE_NAME,
@@ -104,7 +101,6 @@ def ingest_sslbl_records() -> dict:
                 for external_id, document_id in document_rows
             }
 
-            # Bulk insert SHA-1 indicators.
             indicator_values = [
                 {
                     "indicator_type": "sha1",
@@ -125,7 +121,6 @@ def ingest_sslbl_records() -> dict:
 
             stats["indicators_created"] += len(inserted_indicators)
 
-            # Retrieve indicator IDs, including existing indicators.
             indicator_rows = db.execute(
                 select(
                     Indicator.normalized_value,
@@ -141,7 +136,6 @@ def ingest_sslbl_records() -> dict:
                 for fingerprint, indicator_id in indicator_rows
             }
 
-            # Prepare and bulk insert document-indicator relationships.
             link_values = []
 
             for fingerprint in batch:

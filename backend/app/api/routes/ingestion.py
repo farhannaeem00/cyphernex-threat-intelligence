@@ -16,16 +16,10 @@ router = APIRouter(prefix="/ingestion", tags=["Data Ingestion"])
 
 
 @router.post("/urlhaus")
-def ingest_urlhaus(
-    limit: int = Query(default=5, ge=1, le=100),
-):
+def ingest_urlhaus(limit: int = Query(default=5, ge=1, le=100)):
     try:
         stats = ingest_urlhaus_records(limit=limit)
-        return {
-            "source": "URLhaus",
-            "status": "completed",
-            "stats": stats,
-        }
+        return {"source": "URLhaus", "status": "completed", "stats": stats}
     except Exception as exc:
         raise HTTPException(
             status_code=500,
@@ -34,9 +28,9 @@ def ingest_urlhaus(
 
 
 @router.post("/malwarebazaar")
-def ingest_malwarebazaar():
+def ingest_malwarebazaar(limit: int = Query(default=5, ge=1, le=100)):
     try:
-        stats = ingest_malwarebazaar_records()
+        stats = ingest_malwarebazaar_records(limit=limit)
         return {
             "source": "MalwareBazaar",
             "status": "completed",
@@ -50,9 +44,9 @@ def ingest_malwarebazaar():
 
 
 @router.post("/feodo-tracker")
-def ingest_feodo_tracker():
+def ingest_feodo_tracker(limit: int = Query(default=5, ge=1, le=100)):
     try:
-        stats = ingest_feodo_tracker_records()
+        stats = ingest_feodo_tracker_records(limit=limit)
         return {
             "source": "Feodo Tracker",
             "status": "completed",
@@ -66,14 +60,10 @@ def ingest_feodo_tracker():
 
 
 @router.post("/sslbl")
-def ingest_sslbl():
+def ingest_sslbl(limit: int = Query(default=5, ge=1, le=100)):
     try:
-        stats = ingest_sslbl_records()
-        return {
-            "source": "SSLBL",
-            "status": "completed",
-            "stats": stats,
-        }
+        stats = ingest_sslbl_records(limit=limit)
+        return {"source": "SSLBL", "status": "completed", "stats": stats}
     except Exception as exc:
         raise HTTPException(
             status_code=500,

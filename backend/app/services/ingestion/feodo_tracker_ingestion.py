@@ -32,8 +32,8 @@ def parse_source_datetime(value):
         return None
 
 
-def ingest_feodo_tracker_records():
-    records = fetch_feodo_iocs()
+def ingest_feodo_tracker_records(limit: int = 5):
+    records = fetch_feodo_iocs()[:limit]
 
     stats = {
         "records_received": len(records),
@@ -76,9 +76,7 @@ def ingest_feodo_tracker_records():
                     content=content,
                     sha256_hash=content_hash,
                     status="ingested",
-                    source_url=(
-                        "https://feodotracker.abuse.ch/"
-                    ),
+                    source_url="https://feodotracker.abuse.ch/",
                     published_at=parse_source_datetime(
                         record.get("first_seen")
                     ),
@@ -132,8 +130,7 @@ def ingest_feodo_tracker_records():
                 indicator_id = db.execute(
                     select(Indicator.id).where(
                         Indicator.indicator_type == "ip",
-                        Indicator.normalized_value
-                        == ip_address.lower(),
+                        Indicator.normalized_value == ip_address.lower(),
                     )
                 ).scalar_one()
 
