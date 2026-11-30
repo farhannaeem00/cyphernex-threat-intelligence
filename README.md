@@ -149,31 +149,6 @@ flowchart TB
         DOCUI["Document Management"]
         GRAPHUI["Interactive Threat Graph"]
         INVESTUI["AI Investigation Interface"]
-
-        UI --> DASH
-        UI --> DOCUI
-        UI --> GRAPHUI
-        UI --> INVESTUI
-    end
-
-    subgraph BACKEND["APPLICATION LAYER - FASTAPI"]
-        API["REST API"]
-        INGEST["Threat Intelligence Ingestion"]
-        DOCS["Document Processing"]
-        EXTRACT["Indicator Extraction"]
-        REL["Relationship Analysis"]
-        RETRIEVE["RAG Retrieval"]
-        INVEST["Investigation Workflow"]
-        ANALYSIS["Evidence-Based LLM Analysis"]
-
-        API --> INGEST
-        API --> DOCS
-        API --> REL
-        API --> INVEST
-        DOCS --> EXTRACT
-        EXTRACT --> REL
-        INVEST --> RETRIEVE
-        RETRIEVE --> ANALYSIS
     end
 
     subgraph SOURCES["THREAT INTELLIGENCE SOURCES"]
@@ -183,7 +158,18 @@ flowchart TB
         SSLBL["SSLBL"]
     end
 
-    subgraph AI["AI SERVICES"]
+    subgraph BACKEND["APPLICATION LAYER - FASTAPI"]
+        API["REST API"]
+        INGEST["Threat Intelligence Ingestion"]
+        DOCS["Document Processing"]
+        EXTRACT["Indicator Extraction"]
+        REL["Relationship Analysis"]
+        INVEST["Investigation Workflow"]
+        RETRIEVE["RAG Retrieval"]
+        ANALYSIS["Evidence-Based LLM Analysis"]
+    end
+
+    subgraph AISERVICES["AI SERVICES"]
         OLLAMA["Ollama - BGE-M3"]
         GROQ["Groq - LLM Provider"]
     end
@@ -196,28 +182,38 @@ flowchart TB
     end
 
     USER --> UI
-    UI --> API
+    UI --> DASH
+    UI --> DOCUI
+    UI --> GRAPHUI
+    UI --> INVESTUI
+
+    DASH --> API
+    DOCUI --> API
+    GRAPHUI --> REL
+    INVESTUI --> INVEST
 
     URLHAUS --> INGEST
     MB --> INGEST
     FEODO --> INGEST
     SSLBL --> INGEST
 
+    API --> INGEST
+    API --> DOCS
+    DOCS --> EXTRACT
+    EXTRACT --> REL
+    INVEST --> RETRIEVE
+    RETRIEVE --> ANALYSIS
+
     INGEST --> DB
     DOCS --> DB
     EXTRACT --> DB
     REL --> DB
+    RETRIEVE --> DB
 
     DOCS --> OLLAMA
     OLLAMA --> CHUNKS
     CHUNKS --> DB
-    DB --> RETRIEVE
-
     ANALYSIS --> GROQ
-    ANALYSIS --> INVEST
-
-    REL --> GRAPHUI
-    ANALYSIS --> INVESTUI
 
     INVEST --> MLFLOW
     RETRIEVE --> MLFLOW
