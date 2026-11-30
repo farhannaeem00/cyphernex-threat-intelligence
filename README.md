@@ -356,8 +356,8 @@ flowchart LR
     D3 --- MD5
     D3 --- HOST
 
-    D1 == SHA256
-    D2 == SHA256
+    D1 === SHA256
+    D2 === SHA256
 
     classDef document fill:#172554,stroke:#60A5FA,color:#FFFFFF,stroke-width:2px
     classDef ip fill:#7C2D12,stroke:#FB923C,color:#FFFFFF,stroke-width:2px
@@ -376,7 +376,7 @@ flowchart LR
     class MD5 md5
 
     linkStyle 0,1,2,3,4,5,6,7,8 stroke:#64748B,stroke-width:1.5px
-    linkStyle 9 stroke:#F43F5E,stroke-width:3px
+    linkStyle 9,10 stroke:#F43F5E,stroke-width:3px
 ```
 
 **Graph legend**
