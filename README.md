@@ -8,13 +8,30 @@
 [![Docker](https://img.shields.io/badge/Deployment-Docker-2496ED.svg)](https://www.docker.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-Tracking-0194E2.svg)](https://mlflow.org/)
 
-CypherNex is an AI-powered digital threat intelligence and investigation assistant designed to collect, process, correlate, and analyze cybersecurity threat intelligence from public sources and uploaded documents.
+![Project Status](https://img.shields.io/badge/status-local%20development-7c3aed)
 
-The platform combines threat intelligence ingestion, document processing, indicator extraction, relationship analysis, retrieval-augmented generation (RAG), and AI-assisted investigation in one application.
+**CypherNex** is an AI-powered digital threat intelligence and investigation platform that brings public threat feeds, document analysis, indicator extraction, relationship discovery, and evidence-grounded AI investigation into one application.
 
-Its objective is to help cybersecurity analysts explore threat intelligence evidence, identify connections between observed indicators, and investigate potentially related activity through an interactive interface.
+It is designed to help cybersecurity analysts explore threat intelligence evidence, trace connections between documents and indicators, and investigate potentially related activity through an interactive interface.
 
-The system uses a React and TypeScript frontend, a Python FastAPI backend, PostgreSQL for persistent storage, Ollama for local embedding generation, Groq for LLM-powered analysis, and MLflow for experiment tracking.
+### What it brings together
+
+- **Threat intelligence ingestion** from URLhaus, MalwareBazaar, Feodo Tracker, and SSLBL.
+- **Indicator extraction and correlation** across IP addresses, domains, URLs, and file hashes.
+- **Relationship visualization** for exploring document-to-indicator connections and potential links.
+- **RAG-powered investigation** using indexed document content and retrieved evidence.
+- **AI-assisted analysis** through a modular LLM integration.
+- **Evaluation and experiment tracking** with retrieval metrics, DVC, and MLflow.
+
+### Architecture at a glance
+
+The application uses a React and TypeScript frontend, a Python FastAPI backend, PostgreSQL for persistent storage, Ollama with BGE-M3 for local embedding generation, and Groq for LLM-powered analysis.
+
+### Project status
+
+CypherNex is currently intended to be run locally. It does not have a publicly hosted demo at this time. Follow the [Getting Started](#getting-started) instructions to configure and run the application in your own environment.
+
+This repository documents the implementation, architecture, setup process, evaluation approach, and areas for future improvement. The sections below retain the technical details needed to understand and explore the project.
 
 ---
 
@@ -1229,9 +1246,15 @@ Keep changes modular and document new integrations, API endpoints, and evaluatio
 
 # Author
 
-**Farhan Naeem**
+**Farhan Naeem**  
+AI Engineer
+
+- [GitHub](https://github.com/farhannaeem00)
+- [LinkedIn](https://www.linkedin.com/in/farhan-naeem-297bb1373/)
 
 **Project:** CypherNex – AI-Powered Digital Threat Intelligence and Investigation Assistant
+
+Designed and implemented independently as an internship project.
 
 ---
 
