@@ -605,7 +605,7 @@ Install the following:
 - Docker Compose
 - Ollama
 
-The backend Docker image uses Python 3.12.
+The backend Docker image uses Python 3.12. Docker Compose requires the root `.env` file for the PostgreSQL password and `backend/.env` for application settings.
 
 ## 1. Clone the Repository
 
@@ -618,13 +618,14 @@ Replace `<YOUR_REPOSITORY_URL>` with the actual repository URL.
 
 ## 2. Configure Environment Variables
 
-Create the local environment file:
+Create both local environment files:
 
 ```powershell
 Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
 ```
 
-Configure the required database, LLM, embedding, and service settings.
+Set a strong, URL-safe `POSTGRES_PASSWORD` in the root `.env` file before starting Docker Compose. The backend container receives its database connection string from Compose and connects to the `db` service. For running the backend directly on your host, configure `DATABASE_URL` in `backend/.env` to use `localhost` and the same PostgreSQL credentials.
 
 Example:
 
